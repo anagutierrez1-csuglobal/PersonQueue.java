@@ -12,6 +12,7 @@ public class Main {
     /**
      * Program entry point. Collects five people from the user, displays the
      * queue, then displays it sorted two different ways.
+     *
      * @param args command-line arguments (not used)
      */
     public static void main(String[] args) {
@@ -24,12 +25,9 @@ public class Main {
         System.out.println("Enter information for 5 people to add to the queue.");
         for (int i = 1; i <= 5; i++) {                       // loop exactly five times
             System.out.println("\nPerson " + i + ":");       // label which person is being entered
-            System.out.print("First name: ");
-            String firstName = scanner.nextLine();            // read first name
-            System.out.print("Last name: ");
-            String lastName = scanner.nextLine();              // read last name
-            System.out.print("Age: ");
-            int age = Integer.parseInt(scanner.nextLine());    // read and convert age to an int
+            String firstName = readValidName(scanner, "First name");   // validated first name
+            String lastName = readValidName(scanner, "Last name");      // validated last name
+            int age = readValidAge(scanner);                            // validated age
 
             queue.enqueue(new Person(firstName, lastName, age));   // build and enqueue the new Person
         }
@@ -55,5 +53,67 @@ public class Main {
         queue.displayQueue();          // print the newly sorted queue
 
         scanner.close();   // close the scanner since input collection is complete
+    }
+
+    // ===================================================================
+    // HELPER: VALIDATED NAME INPUT
+    // ===================================================================
+
+    /**
+     * Prompts the user for a name field and validates that the input
+     * contains only letters, optionally separated by a single space,
+     * hyphen, or apostrophe (to allow names like "Mary-Jane" or
+     * "O'Brien"). Rejects blank input and input that is purely numeric
+     * or contains other symbols, reprompting until valid input is given.
+     *
+     * @param scanner    the Scanner used to read user input
+     * @param fieldLabel the label to display in the prompt (e.g. "First name")
+     * @return a validated name containing letters only
+     */
+    private static String readValidName(Scanner scanner, String fieldLabel) {
+        while (true) {                                    // loop until valid input is received
+            System.out.print(fieldLabel + ": ");
+            String input = scanner.nextLine().trim();       // read and trim surrounding whitespace
+
+            if (input.matches("[A-Za-z]+([-' ][A-Za-z]+)*")) {   // letters only, allows compound names
+                return input;   // valid name, safe to return
+            }
+
+            System.out.println("\"" + input + "\" is not a valid " + fieldLabel.toLowerCase()
+                    + ". Please use letters only.");   // reject and explain why
+        }
+    }
+
+    // ===================================================================
+    // HELPER: VALIDATED AGE INPUT
+    // ===================================================================
+
+    /**
+     * Prompts the user for an age and validates that the input is a
+     * non-negative whole number. Reprompts the user if the input is not
+     * a valid integer or if it is negative.
+     *
+     * @param scanner the Scanner used to read user input
+     * @return a validated, non-negative integer age
+     */
+    private static int readValidAge(Scanner scanner) {
+        while (true) {                              // loop until valid input is received
+            System.out.print("Age: ");
+            String input = scanner.nextLine();       // read raw input as a string
+
+            try {
+                int age = Integer.parseInt(input);   // attempt to convert input to an int
+
+                if (age < 0) {                       // guard against negative ages
+                    System.out.println("Age cannot be negative. Please try again.");
+                    continue;                        // reprompt without exiting the loop
+                }
+
+                return age;   // valid, non-negative integer, safe to return
+
+            } catch (NumberFormatException e) {      // input was not a whole number
+                System.out.println("\"" + input + "\" is not a valid number. Please enter an integer.");
+            }
+        }
     }
 }
